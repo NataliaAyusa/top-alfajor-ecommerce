@@ -6,10 +6,12 @@ const Info = () => {
   return (
     <div className="contenedor-principal"> 
       <div className="caja-info"> 
-        <h1>En Top Alfajor, somos revendedores especializados y tus expertos en la selección de los alfajores de marca más queridos y reconocidos.</h1>
-        <p>Desde Tucumán, nos dedicamos a reunir lo mejor de la industria alfajorera argentina para que disfrutes de esos sabores clásicos y las novedades de tus marcas favoritas.</p>
-        <p>No somos solo un punto de venta; somos curadores de placer. Sabemos que hay un alfajor perfecto para cada momento y cada gusto,
-             y por eso nos esforzamos en ofrecerte una variedad cuidadosamente elegida de las marcas que ya conocés y amás. 💋</p>
+        <h1>En Top Alfajor reunimos los alfajores de marca más queridos y reconocidos de Argentina.</h1>
+        <p>Juntamos en un solo lugar los sabores clásicos y las novedades de tus marcas favoritas.</p>
+        <p>Sabemos que hay un alfajor perfecto para cada momento y cada gusto. Por eso armamos un catálogo variado, con las marcas que ya conocés y amás.</p>
+         <p style={{ fontSize: '0.85rem', opacity: 0.85 }}>
+          Top Alfajor es un proyecto demostrativo, creado con fines de aprendizaje y portfolio. No es un comercio real: no se realizan cobros ni envíos. Las marcas y los nombres de productos pertenecen a sus respectivos dueños.
+        </p>
       </div>
 
       <div className="contenedor-boton"> 

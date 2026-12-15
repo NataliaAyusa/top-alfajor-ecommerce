@@ -50,10 +50,8 @@ const DetalleProducto = () => {
       <div className="detalle-producto-container" style={{ textAlign: "center", marginTop: "50px" }}>
         <h2>No se pudo cargar el producto</h2>
         <p style={{ color: "red" }}>{errorMsg}</p>
-        <Link to="/Productos">
-          <button className="back-button" style={{ marginTop: "20px" }}>
-            Volver a la lista
-          </button>
+        <Link to="/Productos" className="detalle-volver">
+          ← Volver al catálogo
         </Link>
       </div>
     );
@@ -84,62 +82,90 @@ const DetalleProducto = () => {
     setTimeout(() => setAgregadoOk(false), 1800);
   };
 
+  const marcaNombre = product.marca?.nombre;
+
   return (
     <div className="detalle-producto-container">
-      <Link to="/Productos">
-        <button className="back-button">
-          Volver a la lista
-        </button>
+      <Link to="/Productos" className="detalle-volver">
+        ← Volver al catálogo
       </Link>
 
       <div className="detalle-producto-card">
-        <img
-  className="detalle-img"
-  src={product.imagen || PLACEHOLDER_VACIO}
-  alt={product.nombre}
-  onError={(e) => {
-    e.currentTarget.onerror = null;
-    e.currentTarget.src = PLACEHOLDER_VACIO;
-  }}
-/>
+        <div className="detalle-img-box">
+          <img
+            className="detalle-img"
+            src={product.imagen || PLACEHOLDER_VACIO}
+            alt={product.nombre}
+            onError={(e) => {
+              e.currentTarget.onerror = null;
+              e.currentTarget.src = PLACEHOLDER_VACIO;
+            }}
+          />
+        </div>
 
         <div className="detalle-info">
+          {marcaNombre && <span className="detalle-marca">{marcaNombre}</span>}
           <h1 className="detalle-name">{product.nombre}</h1>
-          <p className="detalle-item">
-            <strong>Precio:</strong> ${precioUnitario.toFixed(2)}
-          </p>
-          <p className="detalle-item">
-            <strong>Stock disponible:</strong> {sinStock ? "Sin stock" : stockDisponible}
-          </p>
-          <p className="detalle-item">
-            <strong>Tipo:</strong> {product.tipo || "Clásico"}
-          </p>
-          <p className="detalle-item">
-            <strong>Cobertura:</strong> {product.categoria?.cobertura || "No especificada"}
-          </p>
-          <p className="detalle-item">
-            <strong>Relleno:</strong> {product.categoria?.relleno || "No especificado"}
-          </p>
+          <p className="detalle-precio">${precioUnitario.toLocaleString("es-AR")}</p>
 
-          {!sinStock && (
+          <div className="detalle-datos">
+            <div className="detalle-dato">
+              <span>Stock disponible</span>
+              <span>{sinStock ? "Sin stock" : stockDisponible}</span>
+            </div>
+            <div className="detalle-dato">
+              <span>Tipo</span>
+              <span>{product.tipo || "Clásico"}</span>
+            </div>
+            <div className="detalle-dato">
+              <span>Cobertura</span>
+              <span>{product.categoria?.cobertura || "No especificada"}</span>
+            </div>
+            <div className="detalle-dato">
+              <span>Relleno</span>
+              <span>{product.categoria?.relleno || "No especificado"}</span>
+            </div>
+            {product.pesoGramos != null && (
+              <div className="detalle-dato">
+                <span>Peso</span>
+                <span>{String(product.pesoGramos).replace(".", ",")} g</span>
+              </div>
+            )}
+          </div>
+
+          {sinStock ? (
+            <p className="detalle-sin-stock">Producto sin stock por el momento.</p>
+          ) : (
             <div className="detalle-acciones">
-              <label htmlFor="cantidad-alfajor">
-                <strong>Cantidad:</strong>
-              </label>
-              <input
-                id="cantidad-alfajor"
-                type="number"
-                min={1}
-                max={stockDisponible}
-                value={cantidad}
-                onChange={(e) => {
-                  const val = Number(e.target.value);
-                  if (Number.isNaN(val)) return setCantidad(1);
-                  setCantidad(Math.min(Math.max(val, 1), stockDisponible));
-                }}
-              />
+              <div className="detalle-cantidad" role="group" aria-label="Cantidad">
+                <button
+                  type="button"
+                  className="detalle-cant-btn"
+                  onClick={() => setCantidad((c) => Math.max(c - 1, 1))}
+                  disabled={cantidad <= 1}
+                  aria-label="Restar una unidad"
+                >
+                  −
+                </button>
+                <span className="detalle-cant-valor" aria-live="polite">
+                  {cantidad}
+                </span>
+                <button
+                  type="button"
+                  className="detalle-cant-btn"
+                  onClick={() => setCantidad((c) => Math.min(c + 1, stockDisponible))}
+                  disabled={cantidad >= stockDisponible}
+                  aria-label="Sumar una unidad"
+                >
+                  +
+                </button>
+              </div>
 
-              <button type="button" onClick={handleAgregar}>
+              <button
+                type="button"
+                className="detalle-btn-agregar"
+                onClick={handleAgregar}
+              >
                 Agregar al carrito
               </button>
             </div>

@@ -6,6 +6,15 @@ import "./Admin.css";
 const BASE_URL = "http://localhost:8080/api";
 const OPCION_NUEVA = "__nueva__";
 const REGEX_SOLO_LETRAS = /^[\p{L}\s-]+$/u;
+const TAMANO_MAXIMO_MB = 5;
+const TIPOS_IMAGEN_PERMITIDOS = ["image/jpeg", "image/png", "image/webp"];
+
+// Quita tildes y pasa a minúsculas: así "aguila" encuentra "Águila"
+const normalizarTexto = (texto) =>
+  String(texto ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
 
 const estadoInicialForm = {
   id: null,
@@ -42,6 +51,7 @@ const Admin = () => {
   const [errorTipo, setErrorTipo] = useState("");
   const [cargando, setCargando] = useState(false);
   const [mensaje, setMensaje] = useState({ tipo: "", texto: "" });
+  const [subiendoImagen, setSubiendoImagen] = useState(false);
 
   const getAuthHeaders = useCallback((includeJson = false) => {
     const token = localStorage.getItem("token");
@@ -135,7 +145,68 @@ const Admin = () => {
       return;
     }
 
+    if (name === "pesoGramos") {
+      // Solo números y un separador decimal (coma o punto)
+      const limpio = value.replace(/[^\d.,]/g, "");
+      setForm((prev) => ({ ...prev, pesoGramos: limpio }));
+      return;
+    }
+
     setForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleArchivoImagen = async (e) => {
+    const archivo = e.target.files?.[0];
+    if (!archivo) return;
+
+    // Chequeo rápido en el navegador; la validación definitiva la hace el backend
+    if (!TIPOS_IMAGEN_PERMITIDOS.includes(archivo.type)) {
+      setMensaje({ tipo: "error", texto: "Formato no permitido. Usá JPG, PNG o WebP." });
+      e.target.value = "";
+      return;
+    }
+    if (archivo.size > TAMANO_MAXIMO_MB * 1024 * 1024) {
+      setMensaje({ tipo: "error", texto: `La imagen supera el máximo de ${TAMANO_MAXIMO_MB} MB.` });
+      e.target.value = "";
+      return;
+    }
+
+    setSubiendoImagen(true);
+    setMensaje({ tipo: "", texto: "" });
+
+    try {
+      const datos = new FormData();
+      datos.append("archivo", archivo);
+
+      // Sin Content-Type: el navegador lo arma solo para los archivos
+      const res = await fetch(`${BASE_URL}/imagenes`, {
+        method: "POST",
+        headers: getAuthHeaders(),
+        body: datos,
+      });
+
+      if (!res.ok) {
+        if (manejarSesionVencida(res.status)) {
+          throw new Error("Tu sesión venció. Cerrá sesión y volvé a ingresar.");
+        }
+        let texto = "No se pudo subir la imagen.";
+        try {
+          const err = await res.json();
+          if (err.mensaje) texto = err.mensaje;
+        } catch {
+          // la respuesta no tenía cuerpo legible
+        }
+        throw new Error(texto);
+      }
+
+      const { url } = await res.json();
+      setForm((prev) => ({ ...prev, imagen: url }));
+    } catch (err) {
+      setMensaje({ tipo: "error", texto: err.message });
+    } finally {
+      setSubiendoImagen(false);
+      e.target.value = "";
+    }
   };
 
   const resetearFormulario = () => {
@@ -226,7 +297,7 @@ const Admin = () => {
     tieneCategoriaValida &&
     tieneMarcaValidaSiNueva;
 
-  const botonBloqueado = cargando || !formularioValido;
+  const botonBloqueado = cargando || subiendoImagen || !formularioValido;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -236,7 +307,8 @@ const Admin = () => {
 
     const precioNum = Number(form.precio);
     const stockNum = form.stock === "" ? 0 : Number(form.stock);
-    const pesoNum = form.pesoGramos === "" ? null : Number(form.pesoGramos);
+    const pesoTexto = String(form.pesoGramos).trim().replace(",", ".");
+    const pesoNum = pesoTexto === "" ? null : Number(pesoTexto);
 
     if (precioNum <= 0) {
       setMensaje({ tipo: "error", texto: "El precio debe ser mayor a cero." });
@@ -246,7 +318,11 @@ const Admin = () => {
       setMensaje({ tipo: "error", texto: "El stock no puede ser negativo." });
       return;
     }
-    if (pesoNum !== null && (Number.isNaN(pesoNum) || pesoNum <= 0)) {
+    if (pesoNum !== null && Number.isNaN(pesoNum)) {
+      setMensaje({ tipo: "error", texto: "El peso debe ser un número válido, por ejemplo 70,5." });
+      return;
+    }
+    if (pesoNum !== null && pesoNum <= 0) {
       setMensaje({ tipo: "error", texto: "El peso en gramos debe ser mayor a cero." });
       return;
     }
@@ -325,12 +401,13 @@ const Admin = () => {
     setTabActiva("productos");
     setMostrarFormulario(true);
     setErrorTipo("");
+    const pesoActual = alfajor.pesoGramos ?? alfajor.peso_gramos;
     setForm({
       id: alfajor.id,
       nombre: alfajor.nombre ?? "",
       precio: alfajor.precio ?? alfajor.monto ?? "",
       stock: alfajor.stock ?? 0,
-      pesoGramos: alfajor.pesoGramos ?? alfajor.peso_gramos ?? "",
+      pesoGramos: pesoActual != null ? String(pesoActual).replace(".", ",") : "",
       imagen: alfajor.imagen ?? "",
       tipo: alfajor.tipo ?? "Simple",
       categoriaId: alfajor.categoria?.id ?? "",
@@ -371,11 +448,11 @@ const Admin = () => {
   };
 
   const alfajoresFiltrados = alfajores.filter((item) => {
-    const q = busqueda.trim().toLowerCase();
+    const q = normalizarTexto(busqueda.trim());
     if (!q) return true;
     return (
-      item.nombre?.toLowerCase().includes(q) ||
-      item.tipo?.toLowerCase().includes(q) ||
+      normalizarTexto(item.nombre).includes(q) ||
+      normalizarTexto(item.tipo).includes(q) ||
       String(item.id).includes(q)
     );
   });
@@ -488,24 +565,21 @@ const Admin = () => {
                 <label>
                   Peso (g)
                   <input
-                    type="number"
-                    min="1"
+                    type="text"
+                    inputMode="decimal"
                     name="pesoGramos"
                     value={form.pesoGramos}
                     onChange={handleChange}
-                    placeholder="Ej: 55"
+                    placeholder="Ej: 70,5"
                   />
                 </label>
 
                 <label>
                   Tipo *
-                  <input
-                    type="text"
-                    name="tipo"
-                    value={form.tipo}
-                    onChange={handleChange}
-                    placeholder="Simple / Triple / Maicena"
-                  />
+                  <select name="tipo" value={form.tipo} onChange={handleChange}>
+                    <option value="Simple">Simple</option>
+                    <option value="Triple">Triple</option>
+                  </select>
                   {errorTipo && <small className="admin-error-campo">{errorTipo}</small>}
                 </label>
 
@@ -571,7 +645,26 @@ const Admin = () => {
                 </label>
 
                 <label>
-                  URL de imagen
+                  Imagen del producto
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={handleArchivoImagen}
+                    disabled={subiendoImagen}
+                  />
+                  {subiendoImagen && <small>Subiendo imagen...</small>}
+                  {form.imagen && !subiendoImagen && (
+                    <img
+                      src={form.imagen}
+                      alt="Vista previa de la imagen"
+                      className="admin-thumb"
+                      style={{ width: 80, height: 80, marginTop: 6 }}
+                    />
+                  )}
+                </label>
+
+                <label>
+                  O pegá la URL de una imagen
                   <input
                     type="text"
                     name="imagen"
@@ -718,7 +811,7 @@ const Admin = () => {
                 {ventas.length === 0 ? (
                   <tr>
                     <td colSpan="4" className="admin-vacio">
-                      Todavía no hay ventas registradas o el endpoint GET /api/ventas no está activo.
+                      Todavía no hay ventas registradas.
                     </td>
                   </tr>
                 ) : (

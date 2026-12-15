@@ -11,7 +11,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/alfajores")
-@CrossOrigin(origins = "*")
 public class AlfajorController {
 
     @Autowired

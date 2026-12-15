@@ -24,7 +24,7 @@
 
 .carrito-badge {
   background: #f5ebfa;
-  color: #560072;
+  color: #b82eacec;
   padding: 6px 12px;
   border-radius: 999px;
   font-size: 0.9rem;
@@ -83,7 +83,7 @@
   height: 30px;
   border: 1px solid #d8b4e2;
   background: #f5ebfa;
-  color: #560072;
+  color: #8d2eaa;
   border-radius: 6px;
   cursor: pointer;
   font-weight: bold;
@@ -150,7 +150,7 @@
 
 .carrito-btn-primario {
   padding: 10px 18px;
-  background: #560072;
+  background: #8d2eaa;
   color: #ffffff;
   border: none;
   border-radius: 8px;
@@ -159,7 +159,7 @@
 }
 
 .carrito-btn-primario:hover:not(:disabled) {
-  background: #3e0052;
+  background: #b82eacec;
 }
 
 .carrito-btn-secundario {

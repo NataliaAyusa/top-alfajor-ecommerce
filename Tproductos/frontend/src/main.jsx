@@ -11,6 +11,7 @@ import Admin from './Componentes/Admin/Admin.jsx'
 import './index.css'
 import Login from './Componentes/Admin/Login.jsx'
 import RutaProtegida from './Componentes/RutaProtegida.jsx'
+import MarcaProductos from './Componentes/Home/MarcaProductos.jsx'
 
 const router = createBrowserRouter([
   {
@@ -49,6 +50,10 @@ const router = createBrowserRouter([
         path: '/Login',
         element: <Login />,
       },
+      {
+  path: '/marcas/:nombre',
+  element: <MarcaProductos />,
+},
     ],
   },
 ]);

@@ -16,4 +16,29 @@ public class Categoria {
 
     private String cobertura;
     private String relleno;
+
+    //getters and setters
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getCobertura() {
+        return cobertura;
+    }
+
+    public void setCobertura(String cobertura) {
+        this.cobertura = cobertura;
+    }
+
+    public String getRelleno() {
+        return relleno;
+    }
+
+    public void setRelleno(String relleno) {
+        this.relleno = relleno;
+    }
 }

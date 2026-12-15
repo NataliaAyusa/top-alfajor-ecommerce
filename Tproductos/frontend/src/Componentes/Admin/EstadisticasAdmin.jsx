@@ -96,9 +96,6 @@ const EstadisticasAdmin = ({ ventas = [] }) => {
             <span className="est-badge-vivo">En vivo según ventas</span>
             <h2 className="est-top-titulo">Top 3 más vendidos</h2>
           </div>
-          <p className="est-top-ayuda">
-            Se actualiza y reordena solo con cada compra nueva
-          </p>
         </div>
 
         {top3.length === 0 ? (

@@ -313,3 +313,35 @@
     align-items: flex-start;
   }
 }
+
+/* ===== Ajustes de diseño ===== */
+.home-card-img-box {
+  background: #ffffff;
+  height: 230px;
+  padding: 18px;
+  border-bottom: 1px solid #f0e4f7;
+}
+
+.home-img-placeholder {
+  color: #b79acb;
+  font-weight: 600;
+}
+
+/* Pantalla de marca: tarjetas más grandes */
+.marca-grid {
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 26px;
+}
+
+.marca-grid .home-card-img-box {
+  height: 300px;
+  padding: 22px;
+}
+
+.marca-grid .home-card-nombre {
+  font-size: 1.1rem;
+}
+
+.marca-grid .home-card-precio {
+  font-size: 1.4rem;
+}

@@ -12,7 +12,6 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/marcas")
-@CrossOrigin(origins = "*") 
 public class MarcaController {
 
     @Autowired
