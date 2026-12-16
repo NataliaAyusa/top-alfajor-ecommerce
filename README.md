@@ -9,9 +9,9 @@ Tienda online de alfajores argentinos con catálogo por marca, carrito, compra c
 
 ## Capturas de pantalla
 
-| Inicio · Banner destacado y últimas unidades | Inicio · Marcas y tradición argentina |
+| Inicio: Banner destacado y últimas unidades | Inicio: Marcas y tradición argentina |
 |---|---|
-| ![Inicio](docs/inicio.jpg) | ![Marcas y tradición argentina](docs/iniciop2.png) |
+| ![Inicio](docs/inicio.png) | ![Marcas y tradición argentina](docs/iniciop2.png) |
 
 | Exploración por marca | Catálogo con Buscador |
 |---|---|
