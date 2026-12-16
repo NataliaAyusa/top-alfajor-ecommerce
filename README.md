@@ -9,11 +9,11 @@ Tienda online de alfajores argentinos con catálogo por marca, carrito, compra c
 
 ## Capturas de pantalla
 
-| Inicio | Catálogo con buscador |
+| Inicio · Banner destacado y últimas unidades | Inicio · Marcas y tradición argentina |
 |---|---|
-| ![Inicio](docs/inicio.png) | ![Catálogo con buscador](docs/iniciop2.png) |
+| ![Inicio](docs/inicio.jpg) | ![Marcas y tradición argentina](docs/iniciop2.png) |
 
-| Exploración por marca | Catálogo completo |
+| Exploración por marca | Catálogo con Buscador |
 |---|---|
 | ![Marcas](docs/exploracion-marca.png) | ![Catálogo](docs/catalogo-completo.png) |
 
@@ -21,9 +21,9 @@ Tienda online de alfajores argentinos con catálogo por marca, carrito, compra c
 |---|---|
 | ![Detalle](docs/detalle-producto.png) | ![Carrito](docs/carrito.png) |
 
-| Panel: alfajores | Panel: ventas y estadísticas |
+| Panel: Stock y carga de alfajores | Panel: ventas y estadísticas |
 |---|---|
-| ![Panel: alfajores](docs/formulario-carga.png) | ![Panel: ventas y estadísticas](docs/estadisticas-venta.png) |
+| ![Formulario de carga y listado de stock de alfajores](docs/formulario-carga.png) | ![Panel de ventas y estadísticas](docs/estadisticas-venta.png) |
 ## Qué demuestra este proyecto
 
 - Diseño de una base de datos relacional (marcas, categorías, alfajores, ventas y detalle de ventas) en PostgreSQL.
